@@ -1,0 +1,200 @@
+#dfs {
+  overflow: hidden;
+  container-type: inline-size;
+  color: white;
+  background: #030d1a;
+  border: 2px solid #132d47;
+  border-radius: clamp(14px, 1.56vw, 30px);
+  text-align: center;
+}
+
+#dfs section {
+  margin: 0;
+  padding: 0;
+  font-size: clamp(14px, 1.07cqw, 19px);
+  line-height: 1.48;
+}
+
+#dfs h3 {
+  font-size: clamp(23px, 2.48cqw, 44px);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+
+#dfs img, #dfs button {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#dfs button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+#dfs button:focus-visible {
+  outline: 3px solid #ff862f;
+  outline-offset: -4px;
+}
+
+#dfs .dfs-summary {
+  padding-top: .5cqw;
+  background: linear-gradient(#030d1a 58%, #060708);
+}
+
+#dfs .dfs-summary h3 { margin-bottom: .82cqw }
+#dfs .dfs-summary p { width: 67%; margin-inline: auto }
+#dfs .dfs-tools { width: max(20%, 165px); margin: 3cqw auto }
+#dfs .dfs-facts {
+  display: grid;
+  place-items: center;
+  width: 69.5%;
+  padding: 2.1cqw;
+  margin: auto;
+  border: 1px dashed #eb965e;
+  border-radius: 20cqw;
+}
+
+#dfs dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .8cqw 2.25cqw;
+  margin: 0;
+  text-align: left;
+}
+#dfs dt { color: #ff802f }
+#dfs dd { margin: 0 }
+
+#dfs .dfs-challenges {
+  display: flex;
+  align-items: center;
+  background: #060708;
+  text-align: left;
+}
+
+#dfs .dfs-notes {
+  flex: 1;
+  position: relative;
+  isolation: isolate;
+  padding: 4.9cqw 1.9cqw 5.5cqw 5.7cqw;
+  background: linear-gradient(transparent 72%, #030d1a);
+}
+
+#dfs .dfs-notes::before {
+  content: '';
+  position: absolute;
+  inset: 0 -7% 0 0;
+  z-index: -1;
+  background: url('/dfs/dust.webp') center bottom / 5.4cqw 100% repeat-x;
+  mask-image: linear-gradient(to right, #000 15%, transparent);
+}
+
+#dfs .dfs-challenges button {
+  width: 40.43%;
+  align-self: stretch;
+  background: linear-gradient(#060708 55%, #030d1a 95%);
+}
+
+#dfs .dfs-challenges img {
+  mask-image: linear-gradient(to right, transparent, black 7%);
+}
+
+#dfs .dfs-notes h3 { margin-left: .8cqw; margin-bottom: 3.2cqw }
+#dfs .dfs-card {
+  width: 91.5%;
+  padding: 2.24cqw 3.4cqw 2.24cqw 5.5cqw;
+  background: rgba(44,45,51,.75);
+  border-radius: 2.3cqw 5.6cqw;
+  font-size: clamp(13px, .96cqw, 17px);
+}
+
+#dfs .dfs-card + .dfs-card { margin: 2.25cqw 0 0 auto }
+#dfs .dfs-card h4 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .8em;
+  line-height: 1.2;
+  font-size: 1.17em;
+}
+#dfs .dfs-card h4::before {
+  content: '−';
+  display: grid;
+  place-items: center;
+  margin-left: -2.8em;
+  width: 2em;
+  height: 2em;
+  background: #e30023;
+  border-radius: 50%;
+}
+#dfs .dfs-card:last-child h4::before { content: '+'; background: #14b631 }
+#dfs .dfs-card h4 span { font: 400 .8em Poppins, sans-serif; color: #f4ae7e }
+#dfs .dfs-card ul {
+  margin: 1.25em 0 0;
+  padding-left: 1.2em;
+  list-style: circle;
+}
+#dfs .dfs-card li { padding-left: .45em }
+#dfs .dfs-card li + li { margin-top: .83em }
+
+#dfs .dfs-process { padding-top: 1.3cqw }
+#dfs .dfs-process h3 { margin-bottom: 1cqw }
+#dfs .dfs-wireframes { padding: 3.9cqw 5.4cqw 7.4cqw }
+#dfs .dfs-wireframes p { font-size: 1.15em; margin: .7cqw 0 3cqw }
+#dfs .dfs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 3.85%;
+  row-gap: 3.1cqw;
+}
+#dfs figcaption { margin-top: .6cqw }
+#dfs .dfs-palette { padding: 0 4.4cqw 2.1cqw }
+#dfs .dfs-palette h3 { margin-bottom: 2.1cqw }
+/* The final artwork has its heading set inside the arena lights. */
+#dfs .dfs-final h3 {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+}
+
+@container (max-width: 1100px) {
+  #dfs .dfs-summary p { width: 84% }
+  #dfs .dfs-facts { width: 83%; padding: 3cqw 5cqw }
+  #dfs .dfs-card { width: 100%; padding: 2em 1.4em 2em 4.3em }
+  #dfs .dfs-notes { padding: 4cqw 0 5cqw 3cqw }
+  #dfs .dfs-challenges button { width: 36% }
+  #dfs .dfs-notes::before { background-size: 65px 630px }
+}
+
+@container (max-width: 740px) {
+  #dfs .dfs-summary { padding-top: 20px }
+  #dfs .dfs-summary h3, #dfs .dfs-process h3 { margin-bottom: 14px }
+  #dfs .dfs-summary p { width: 90%; text-align: left }
+  #dfs .dfs-summary p + p { margin-top: 10px }
+  #dfs .dfs-tools { margin: 23px auto }
+  #dfs .dfs-facts { border-radius: 22px; width: 92%; padding: 18px 14px }
+  #dfs dl { gap: 12px; font-size: 13px }
+  #dfs dd br { display: none }
+  #dfs .dfs-challenges { display: block }
+  #dfs .dfs-notes { padding: 36px 4cqw 12px; background: #060708 }
+  #dfs .dfs-notes h3 { margin: 0 0 20px; text-align: center }
+  #dfs .dfs-card { padding: 20px 18px; border-radius: 16px 28px }
+  #dfs .dfs-card + .dfs-card { margin-top: 16px }
+  #dfs .dfs-card h4::before { margin: 0 }
+  #dfs .dfs-card ul { margin-top: 12px }
+  #dfs .dfs-challenges button { width: 100% }
+  #dfs .dfs-challenges img {
+    margin: auto;
+    width: min(86%, 340px);
+    mask-image: linear-gradient(to right, transparent, black 17%, black 81%, transparent);
+  }
+  #dfs .dfs-process, #dfs .dfs-wireframes, #dfs .dfs-palette { padding-top: 22px }
+  #dfs .dfs-wireframes p { margin: 12px 0 24px; font-size: 14px }
+  #dfs .dfs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 22px }
+  #dfs figcaption { font-size: 13px; margin-top: 6px }
+  #dfs .dfs-palette h3 { margin-bottom: 15px }
+}
