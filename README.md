@@ -19,6 +19,8 @@ Run `npm run build` to generate `dist/` for hosting at the site root. Run `npm t
 
 ## Optional asset updates
 
+The production domain uses a cPanel cron job every five minutes. The installed copy of `scripts/vietnix.sh` reads the main commit and packages static ES modules without running code on the server from the fetched commit. Run `node scripts/vendor.mjs` and commit the updated hosting files after changing Three.js or fonts. The live commit is available at `/portfolio-version.txt`. The hosting script itself is pinned separately from automatic content updates.
+
 The PDF and site images are already included in `public/`. The following steps are only needed when replacing those assets.
 
 - To rebuild the CV, place the source photo at `scripts/portrait.png` and run `npm run cv`.

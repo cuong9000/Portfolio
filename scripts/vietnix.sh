@@ -5,7 +5,7 @@ umask 077
 export PATH="/usr/local/bin:/usr/bin:/bin:/usr/local/cpanel/bin:$PATH"
 base="$HOME/.portfolio"
 root="$HOME/public_html"
-repo=https://github.com/cuong9000/Portfolio
+repo=cuong9000/Portfolio
 cd "$base"
 exec 9>deploy.lock
 flock -n 9 || exit 0
@@ -17,25 +17,41 @@ report(){
 }
 trap 'code=$?; if [ "$code" != 0 ]; then report "waiting-$step"; fi; exit "$code"' EXIT
 get(){ curl -fsSL --proto '=https' --proto-redir '=https' --max-time 90 --retry 1 "$1" -o "$2"; }
-step=release
-url="$repo/releases/download/production"
-if ! get "$url/site.sha256" next.sha256; then
-  url=https://raw.githubusercontent.com/cuong9000/Portfolio/production-package
-  get "$url/site.sha256" next.sha256
-fi
-grep -Eq '^[a-f0-9]{64}  site\.zip$' next.sha256
-if cmp -s next.sha256 current.sha256 && cmp -s version "$root/portfolio-version.txt"; then
+step=revision
+sha=$(curl -fsSL --max-time 45 --retry 2 -H 'Accept: application/vnd.github.sha' "https://api.github.com/repos/$repo/commits/main")
+[[ "$sha" =~ ^[0-9a-f]{40}$ ]] || exit 1
+if [ "$sha" = "$(cat version 2>/dev/null)" ] && cmp -s version "$root/portfolio-version.txt"; then
   report "live-$(cat version)"
   exit 0
 fi
 step=download
-get "$url/site.zip" site.zip
-sha256sum -c next.sha256
+get "https://codeload.github.com/$repo/zip/$sha" site.zip
 stage=$(mktemp -d "$base/build.XXXXXXXX")
 step=validate
-unzip -Z1 site.zip | grep -Ev '^((assets|media|world|dfs)/([a-zA-Z0-9_.-]+\.(css|js|webp|woff2?))?|index.html|Nguyen-Manh-Cuong-CV.pdf|version.txt)$' > unexpected && exit 1
-unzip -oq site.zip -d "$stage"
+prefix="Portfolio-$sha"
+unzip -oq site.zip "$prefix/index.html" "$prefix/src/*" "$prefix/hosting/vendor/*" "$prefix/public/*" -d "$stage"
 test -z "$(find "$stage" -type l -print -quit)"
+tree="$stage/$prefix"
+mkdir "$stage/assets"
+cp "$tree"/src/*.{css,js} "$stage/assets/"
+cp "$tree"/hosting/vendor/* "$stage/assets/"
+cp -R "$tree"/public/{media,world,dfs,Nguyen-Manh-Cuong-CV.pdf} "$stage/"
+for folder in assets media world dfs; do
+  find "$stage/$folder" -type f | grep -Ev "/$folder/[a-zA-Z0-9_-]+([.][a-zA-Z0-9_-]+)*[.](css|js|webp|woff2?|txt)$" > unexpected && exit 1
+done
+# Native browser modules. Never execute downloaded server-side code.
+sed -i '/^@import .*@fontsource/d' "$stage/assets/style.css"
+sed -i '/^import .*case\.css/d' "$stage/assets/case.js"
+path="/assets/portfolio-$sha"
+sed "s|/src/|$path/|g" "$tree/index.html" > "$stage/index.html"
+cat > "$stage/imports" <<EOF
+<script type="importmap">{"imports":{"three":"$path/three.module.min.js","three/addons/geometries/":"$path/","three/addons/utils/":"$path/"}}</script>
+<link rel="stylesheet" href="$path/fonts.css">
+<link rel="stylesheet" href="$path/case.css">
+EOF
+sed -i "/<head>/r $stage/imports" "$stage/index.html"
+echo "$sha" > "$stage/version.txt"
+for name in main.js case.js style.css fonts.css three.module.min.js world.js islands.js; do test -s "$stage/assets/$name"; done
 test -s "$stage/index.html" && test -s "$stage/Nguyen-Manh-Cuong-CV.pdf" || exit 1
 grep -Eq '^[0-9a-f]{40}$' "$stage/version.txt"
 step=backup
@@ -71,10 +87,12 @@ fi
 step=publish
 for folder in assets media world dfs; do
   test ! -L "$root/$folder"
-  install -d -m 755 "$root/$folder"
+  dest="$root/$folder"
+  if [ "$folder" = assets ]; then dest="$root$path"; fi
+  install -d -m 755 "$dest"
   for file in "$stage/$folder/"*; do
-    install -m 644 "$file" "$root/$folder/.$(basename "$file").next"
-    mv -f "$root/$folder/.$(basename "$file").next" "$root/$folder/$(basename "$file")"
+    install -m 644 "$file" "$dest/.$(basename "$file").next"
+    mv -f "$dest/.$(basename "$file").next" "$dest/$(basename "$file")"
   done
 done
 for name in Nguyen-Manh-Cuong-CV.pdf index.html; do
@@ -88,6 +106,5 @@ if ! grep -qs '^# Portfolio entry' "$root/.htaccess"; then
 fi
 cp "$stage/version.txt" version
 install -m 644 version "$root/portfolio-version.txt"
-cp next.sha256 current.sha256
 report "live-$(cat version)"
 find "$stage" -depth -delete
