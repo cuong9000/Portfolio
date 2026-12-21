@@ -203,7 +203,7 @@ dialog button:hover { background:#0366bd }
 }
 @media(max-width:760px) {
   .hero { display:flex; flex-direction:column; aspect-ratio:auto; background:#010616; overflow:hidden }
-  .art { position:relative; width:155%; margin-left:-55%; aspect-ratio:1920/965; margin-bottom:-1.5vw }
+  .art { position:relative; width:100%; aspect-ratio:1 }
   .art::after { content:''; position:absolute; inset:0; background:linear-gradient(0deg,#010616,transparent 11%) }
   .hero::before { display:none }
   .logo { top:4vw; left:4vw; width:11vw }
@@ -265,4 +265,29 @@ dialog button:hover { background:#0366bd }
 @media(prefers-reduced-motion:reduce){
   :root { scroll-behavior:auto }
   * { transition:none!important; animation:none!important }
+}
+
+/* Keep the original portrait visible until the first successful frame. */
+.hero .art { z-index:0 }
+.hero:has(.live)::before { display:none }
+.hero .live {
+  background:radial-gradient(ellipse 33% 65% at 74% 54%,#083774,transparent),
+    radial-gradient(ellipse 26% 15% at 72% 84%,#063273,transparent);
+}
+.hero .live .portrait,.hero .art:not(.live) canvas,.art:not(.live) .tool-link { display:none }
+.tool-link {
+  position:absolute; transform:translate(-50%,-50%); aspect-ratio:1;
+  border-radius:16%; touch-action:manipulation;
+}
+.tool-link:is(:focus-visible,:hover)::before {
+  content:attr(aria-label); position:absolute; bottom:145%; left:50%; pointer-events:none;
+  transform:translateX(-50%); color:white; background:#04122af5;
+  font-size:12px; white-space:nowrap; border:1px solid #288afa; padding:5px 10px; border-radius:8px;
+}
+@media(max-width:760px) {
+  .hero .portrait { width:100%; object-fit:contain }
+  .hero .art.live { background:radial-gradient(ellipse at center,#083774,transparent 74%) }
+  .hero .art::after { pointer-events:none }
+  .tool-link[data-tool="illustrator"]::before { left:0; transform:none }
+  .tool-link[data-tool="figma"]::before { left:auto; right:0; transform:none }
 }

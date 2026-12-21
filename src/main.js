@@ -61,7 +61,7 @@ async function showDevice(image) {
   const id=++revision
   $('.device').hidden=true
   $('.large').hidden=false
-  if (!image.includes('/wire-') || !context) return
+  if (!image.includes('/wire-')) return
   const canvas=$('.device canvas')
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true})
   if(!gl) return
@@ -125,8 +125,14 @@ desktopMotion.addEventListener('change',syncReveals)
 document.addEventListener('focusin', event => event.target.closest('.scroll-in')?.classList.remove('scroll-in'))
 syncReveals()
 
-const context = canvas.getContext('webgl2',{alpha:true,antialias:true})
-if (context) {
-  import('./scene.js').then(({start})=>start(canvas,context,reduced))
-    .catch(()=>{canvas.hidden=true})
+function startHero() {
+  if (reduced.matches) return
+  reduced.removeEventListener('change',startHero)
+  const context = canvas.getContext('webgl2',{alpha:true,antialias:true})
+  if (context) {
+    import('./scene.js').then(({start})=>start(canvas,context,reduced))
+      .catch(error=>{console.error(error); canvas.hidden=true})
+  }
 }
+reduced.addEventListener('change',startHero)
+startHero()
