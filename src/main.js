@@ -1,6 +1,5 @@
 import { mountCase } from './case.js'
 import './world.js'
-import { localizePreview } from './preview-copy.js'
 
 const $ = selector => document.querySelector(selector)
 const tools = ['Figma','Adobe XD','Photoshop','Illustrator','HTML5','CSS3']
@@ -17,29 +16,57 @@ $('.timeline').innerHTML = jobs.map(([years,name,role]) =>
   '<li><span>'+years+'</span>'+name+'<small>'+role+'</small></li>').join('')
 
 const projects = [
-  ['dfs','DFS Lineup Builder · Mobile App'],
-  ['mekamic','Mekamic.com · Website'],
-  ['tenten','Tenten.vn 14th Anniversary · Landing Page'],
-  ['branding','GMO-Z.com RUNSYSTEM · Branding Guidelines'],
-  ['customer','Customer 360 · Dashboard'],
-  ['buggo','BugGO · Mobile Game'],
-  ['kewpie','Kewpie · Responsive Website'],
-  ['zalo','E-commerce · Zalo Mini App'],
+  ['mycom','Mycom',15556,'E-commerce website'],
+  ['mini-app','Zalo Mini App',16869,'Mobile commerce'],
+  ['daitron','Daitron',18376,'Corporate website'],
+  ['deemap','DeeMap',18674,'Mobile app'],
+  ['mekamic','Mekamic',16844,'Corporate website'],
+  ['tmu','Thuongmai University',14898,'University website']
 ]
 
+const viewer = $('#project-viewer')
+const pages = $('.project-pages')
+viewer.querySelector('button').onclick = () => viewer.close()
+viewer.onclose = () => pages.replaceChildren()
+
+function openProject(id,title,height) {
+  const chunk = 2048
+  viewer.setAttribute('aria-label',title)
+  pages.replaceChildren()
+  for (let y=0; y<height; y+=chunk) {
+    const image = new Image(1920,Math.min(chunk,height-y))
+    image.loading = y ? 'lazy' : 'eager'
+    image.alt = title+' - '+(1+y/chunk)+' / '+Math.ceil(height/chunk)
+    image.src = '/projects/'+id+'/'+(1+y/chunk)+'.webp'
+    pages.append(image)
+  }
+  // The TMU export predates the revised credits in Figma (2001:75890).
+  if (id === 'tmu') {
+    pages.insertAdjacentHTML('beforeend', `
+      <span class="tmu-team">Cuong_designer – UI/UX Design &amp; Creative Team</span>
+      <span class="tmu-timeline">2026</span>
+      <span class="tmu-credit">Designed by <strong>Cuong_designer</strong></span>
+    `)
+  }
+  viewer.showModal()
+  viewer.scrollTop = 0
+}
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-for (const [id,title] of projects) {
-  const el = document.createElement(id==='dfs'?'a':'button')
+for (const [id,title,height,category] of projects) {
+  const el = document.createElement('button')
   el.className='project'
   el.dataset.project=id
-  const src='/media/'+id+'.webp'
-  if(id==='dfs') el.href='#featured'
-  else {
-    el.dataset.image=src
-    el.dataset.title=title
-  }
-  el.innerHTML='<img loading="lazy" src="'+src+'" alt="'+title+'" width="864" height="486"><span aria-hidden="true">'+(id==='dfs'?'↓':'↗')+'</span>'
-  localizePreview(el,id)
+  el.setAttribute('aria-haspopup','dialog')
+  el.innerHTML=`
+    <img loading="lazy" src="/projects/${id}/cover.webp" alt="" width="1152" height="${id==='tmu'?912:906}">
+    <span class="project-info">
+      <strong>${title}</strong><small>${category}</small>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M5 19 19 5M5 5h14v14"/>
+      </svg>
+    </span>`
+  el.onclick=()=>openProject(id,title,height)
   el.onpointermove = e=>{
     if (reduced.matches || e.pointerType==='touch') return
     const b = el.getBoundingClientRect()
@@ -74,8 +101,7 @@ async function showDevice(image) {
 }
 function slide(index) {
   current = (index+slides.length)%slides.length
-  const {image,title,project} = slides[current].dataset
-  localizePreview($('.viewer-art'),project)
+  const {image,title} = slides[current].dataset
   $('.large').src=image
   $('.large').alt=title
   showDevice(image).catch(()=>{ $('.large').hidden=false; $('.device').hidden=true })
