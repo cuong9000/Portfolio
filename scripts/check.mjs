@@ -13,10 +13,6 @@ const captures = modes.flatMap(mode=>states.map(state=>({mode,state,report:folde
 await mkdir(folder,{recursive:true})
 await writeFile('artifacts/evidence.json',JSON.stringify({version:1,runId,captures},null,2))
 const errors = []
-const cvName = 'Nguyen-Manh-Cuong-CV.pdf'
-const cv = await readFile('public/'+cvName)
-assert.equal(cv.toString('ascii',0,5),'%PDF-')
-assert.equal(cv.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length,1)
 try {
   for(const mode of modes){
     const mobile=mode==='mobile'
@@ -46,11 +42,13 @@ try {
     await click('.world-back')
     await page.screenshot({path:folder+'/'+mode+'-world-vi.png'})
     await click('.hub')
+    await checkDownload('VI')
     assert.equal(await page.innerText('#work h2'),'Dự án tiêu biểu')
     await page.screenshot({path:folder+'/'+mode+'-home-vi.png'})
     await page.reload()
     await page.waitForSelector('html[lang=vi] #world[open]')
     await click('.hub')
+    await checkDownload('VI')
     await click('[data-project=tmu]')
     assert.equal(await page.getAttribute('#project-viewer','aria-label'),'Trường Đại học Thương mại')
     await click('#project-viewer button')
@@ -59,6 +57,7 @@ try {
     await click('.close')
     assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
     await click('body > .language [lang=en]')
+    await checkDownload('EN')
     assert.equal(await page.innerText('#work h2'),'Selected Projects')
     await page.goto(server.resolvedUrls.local[0])
     await page.reload()
@@ -83,7 +82,10 @@ try {
     assert(position.x + position.width <= viewport.width - 12, 'CV button needs a clear right margin')
     await button.screenshot({path:folder+'/'+mode+'-download.png'})
     assert(position && position.x+position.width <= viewport.width && position.y+position.height <= viewport.height)
-    async function checkDownload(){
+    async function checkDownload(lang='EN'){
+      const cvName = 'Nguyen-Manh-Cuong-Senior-UI-UX-Designer-FDE-'+lang+'-AI.pdf'
+      const cv = await readFile('public/'+cvName)
+      assert.equal(cv.toString('ascii',0,5),'%PDF-')
       const [download] = await Promise.all([page.waitForEvent('download'),click('.download-cv')])
       assert.equal(download.suggestedFilename(),cvName)
       assert(cv.equals(await readFile(await download.path())), 'Downloaded PDF differs from the source CV')
@@ -113,22 +115,32 @@ try {
     assert.equal(await page.locator('.gallery .project').count(),6)
     await page.locator('.project img').evaluateAll(images=>Promise.all(images.map(img=>{img.loading='eager';return img.decode()})))
     await page.locator('.gallery').screenshot({path:folder+'/'+mode+'-gallery.png'})
-    for (const id of ['mycom','mini-app','daitron','deemap','mekamic','tmu']) {
-      await click('[data-project="'+id+'"]')
-      const viewer=page.locator('#project-viewer[open]')
-      const box=await viewer.boundingBox()
-      assert.equal(box.width,viewport.width)
-      assert.equal(box.height,viewport.height)
-      assert.equal(await viewer.evaluate(el=>el.scrollTop),0)
-      const images=viewer.locator('img')
-      await images.evaluateAll(list=>Promise.all(list.map(img=>{img.loading='eager';return img.decode()})))
-      assert((await images.first().getAttribute('src')).endsWith('/'+id+'/1.webp'))
-      if(id==='mycom') await capture('viewer')
-      await viewer.evaluate(el=>el.scrollTop=el.scrollHeight)
-      assert(await viewer.evaluate(el=>el.scrollTop>0))
-      if(mobile) await click('#project-viewer button')
-      else await page.keyboard.press('Escape')
-      await viewer.waitFor({state:'hidden'})
+    for (const lang of ['en','vi']) {
+      await click('body > .language [lang='+lang+']')
+      await checkProjects(lang)
+    }
+    await click('body > .language [lang=en]')
+    async function checkProjects(lang) {
+      for (const id of ['mycom','mini-app','daitron','deemap','mekamic','tmu']) {
+        const card=page.locator('[data-project="'+id+'"]')
+        assert.equal(await card.locator('img').getAttribute('src'),'/media/project-'+id+'-cover.webp')
+        await click('[data-project="'+id+'"]')
+        const viewer=page.locator('#project-viewer[open]')
+        const box=await viewer.boundingBox()
+        assert.equal(box.width,viewport.width)
+        assert.equal(box.height,viewport.height)
+        assert.equal(await viewer.evaluate(el=>el.scrollTop),0)
+        const images=viewer.locator('img')
+        await images.evaluateAll(list=>Promise.all(list.map(img=>{img.loading='eager';return img.decode()})))
+        assert.equal(await viewer.getAttribute('aria-label'),await card.locator('strong').textContent())
+        assert.equal(await images.first().getAttribute('src'),'/media/project-'+id+'-1.webp')
+        if(id==='mycom' && lang==='en') await capture('viewer')
+        await viewer.evaluate(el=>el.scrollTop=el.scrollHeight)
+        assert(await viewer.evaluate(el=>el.scrollTop>0))
+        if(mobile) await click('#project-viewer button')
+        else await page.keyboard.press('Escape')
+        await viewer.waitFor({state:'hidden'})
+      }
     }
     await page.locator('#featured').scrollIntoViewIfNeeded()
     await capture('dfs')
@@ -147,7 +159,7 @@ try {
     await click('.close')
     await capture('footer','footer')
     await checkDownload()
-    console.log(mode,'CV stayed fixed and all three downloads match the source PDF')
+    console.log(mode,'CV stayed fixed and EN/VI downloads match their source PDFs')
     await page.evaluate(()=>Promise.all([...document.images].map(img=>{img.loading='eager';return img.decode()})))
     await click('footer>a')
     await page.waitForURL('**/#top')

@@ -153,7 +153,14 @@ export function initLanguage() {
     parent.append(group)
     return group
   })
+  const cv = document.querySelector('.download-cv')
+  const englishCV = cv.getAttribute('href')
+  // Older cPanel installations publish only the original single PDF.
+  // Use the same public Git revision as the deployed modules on those hosts.
+  const revision = new URL(import.meta.url).pathname.match(/^\/assets\/portfolio-([a-f0-9]{40})\//)?.[1]
+  const cvBase = revision ? 'https://raw.githubusercontent.com/cuong9000/Portfolio/'+revision+'/public' : ''
   function apply(lang) {
+    cv.setAttribute('href', cvBase + (lang === 'vi' ? cv.dataset.vi : englishCV))
     document.documentElement.lang = lang
     document.title = translate(title)
     description.content = lang === 'vi' ? 'Hồ sơ thiết kế UI/UX của Nguyễn Mạnh Cường. Khám phá các dự án web, ứng dụng di động và thương hiệu.' : originalDescription

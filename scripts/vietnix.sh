@@ -35,7 +35,12 @@ tree="$stage/$prefix"
 mkdir "$stage/assets"
 cp "$tree"/src/*.{css,js} "$stage/assets/"
 cp "$tree"/hosting/vendor/* "$stage/assets/"
-cp -R "$tree"/public/{media,world,dfs,Nguyen-Manh-Cuong-CV.pdf} "$stage/"
+cv_files=(Nguyen-Manh-Cuong-Senior-UI-UX-Designer-FDE-{EN,VI}-AI.pdf)
+cp -R "$tree"/public/{media,world,dfs} "$stage/"
+for name in "${cv_files[@]}"; do
+  cp "$tree/public/$name" "$stage/"
+  test -s "$stage/$name"
+done
 for folder in assets media world dfs; do
   find "$stage/$folder" -type f | grep -Ev "/$folder/[a-zA-Z0-9_-]+([.][a-zA-Z0-9_-]+)*[.](css|js|webp|woff2?|txt)$" > unexpected && exit 1
 done
@@ -52,12 +57,12 @@ EOF
 sed -i "/<head>/r $stage/imports" "$stage/index.html"
 echo "$sha" > "$stage/version.txt"
 for name in main.js case.js style.css fonts.css three.module.min.js world.js islands.js; do test -s "$stage/assets/$name"; done
-test -s "$stage/index.html" && test -s "$stage/Nguyen-Manh-Cuong-CV.pdf" || exit 1
+test -s "$stage/index.html" && test -s "$stage/assets/language.js" || exit 1
 grep -Eq '^[0-9a-f]{40}$' "$stage/version.txt"
 step=backup
 if [ ! -f backup/complete ]; then
   mkdir -p backup
-  for name in assets dfs media world index.html Nguyen-Manh-Cuong-CV.pdf; do
+  for name in assets dfs media world index.html "${cv_files[@]}"; do
     if [ -e "$root/$name" ]; then step=path-conflict; exit 1; fi
   done
   (
@@ -95,7 +100,7 @@ for folder in assets media world dfs; do
     mv -f "$dest/.$(basename "$file").next" "$dest/$(basename "$file")"
   done
 done
-for name in Nguyen-Manh-Cuong-CV.pdf index.html; do
+for name in "${cv_files[@]}" index.html; do
   install -m 644 "$stage/$name" "$root/.$name.next"
   mv -f "$root/.$name.next" "$root/$name"
 done

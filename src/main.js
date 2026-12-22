@@ -39,7 +39,7 @@ function openProject(id,title,height) {
     const image = new Image(1920,Math.min(chunk,height-y))
     image.loading = y ? 'lazy' : 'eager'
     image.alt = title+' - '+(1+y/chunk)+' / '+Math.ceil(height/chunk)
-    image.src = '/projects/'+id+'/'+(1+y/chunk)+'.webp'
+    image.src = '/media/project-'+id+'-'+(1+y/chunk)+'.webp'
     pages.append(image)
   }
   // The TMU export predates the revised credits in Figma (2001:75890).
@@ -61,7 +61,7 @@ for (const [id,title,height,category] of projects) {
   el.dataset.project=id
   el.setAttribute('aria-haspopup','dialog')
   el.innerHTML=`
-    <img loading="lazy" src="/projects/${id}/cover.webp" alt="" width="1152" height="${id==='tmu'?912:906}">
+    <img loading="lazy" src="/media/project-${id}-cover.webp" alt="" width="1152" height="${id==='tmu'?912:906}">
     <span class="project-info">
       <strong>${title}</strong><small>${category}</small>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
