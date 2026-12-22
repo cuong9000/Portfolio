@@ -1,5 +1,6 @@
 import { mountCase } from './case.js'
 import './world.js'
+import { initLanguage, translate } from './language.js'
 
 const $ = selector => document.querySelector(selector)
 const tools = ['Figma','Adobe XD','Photoshop','Illustrator','HTML5','CSS3']
@@ -30,6 +31,7 @@ viewer.querySelector('button').onclick = () => viewer.close()
 viewer.onclose = () => pages.replaceChildren()
 
 function openProject(id,title,height) {
+  title = translate(title)
   const chunk = 2048
   viewer.setAttribute('aria-label',title)
   pages.replaceChildren()
@@ -43,9 +45,9 @@ function openProject(id,title,height) {
   // The TMU export predates the revised credits in Figma (2001:75890).
   if (id === 'tmu') {
     pages.insertAdjacentHTML('beforeend', `
-      <span class="tmu-team">Cuong_designer – UI/UX Design &amp; Creative Team</span>
+      <span class="tmu-team">${translate('Cuong_designer – UI/UX Design & Creative Team')}</span>
       <span class="tmu-timeline">2026</span>
-      <span class="tmu-credit">Designed by <strong>Cuong_designer</strong></span>
+      <span class="tmu-credit">${translate('Designed by')} <strong>Cuong_designer</strong></span>
     `)
   }
   viewer.showModal()
@@ -76,6 +78,7 @@ for (const [id,title,height,category] of projects) {
   $('.gallery').append(el)
 }
 mountCase($('#dfs'))
+initLanguage()
 
 const dialog = $('dialog')
 const downloadCV = $('.download-cv')
@@ -101,7 +104,8 @@ async function showDevice(image) {
 }
 function slide(index) {
   current = (index+slides.length)%slides.length
-  const {image,title} = slides[current].dataset
+  const {image,title:originalTitle} = slides[current].dataset
+  const title = translate(originalTitle)
   $('.large').src=image
   $('.large').alt=title
   showDevice(image).catch(()=>{ $('.large').hidden=false; $('.device').hidden=true })

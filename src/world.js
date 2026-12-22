@@ -4,7 +4,12 @@ const games = world.querySelector('.games')
 const title = world.querySelector('h2')
 const canvas = world.querySelector('canvas')
 const choices = [...islands.children]
-const initialTitle = title.textContent
+import { translate } from './language.js'
+
+function updateTitle() {
+  title.textContent = translate(games.hidden ? 'Welcome to my world' : 'Discover Web Projects')
+}
+document.addEventListener('portfolio-language', updateTitle)
 let stage
 let loading
 
@@ -12,7 +17,7 @@ function showGames(enabled, focus = true) {
   games.hidden = !enabled
   islands.hidden = enabled
   canvas.hidden = enabled
-  title.textContent = enabled ? 'Discover Web Projects' : initialTitle
+  updateTitle()
   if (focus) (enabled ? games.querySelector('a') : choices[1]).focus({preventScroll:true})
   stage?.update()
 }

@@ -6,6 +6,30 @@
 @import '@fontsource/kanit/latin-600.css';
 @import '@fontsource-variable/exo-2/wght.css';
 
+.language {
+  position:fixed; z-index:20; right:3vw; top:max(16px,env(safe-area-inset-top));
+  display:flex; padding:3px; border-radius:30px; border:1px solid #84caff75;
+  background:#03162ee8; box-shadow:0 3px 16px #0003;
+}
+#world .language { left:3vw; right:auto; top:max(16px,3.5dvh) }
+.language button, #world .language button {
+  min-width:40px; min-height:34px; padding:0 8px; color:#cae5ff;
+  font:600 13px/1 Poppins,sans-serif; background:none; border-radius:24px;
+}
+.language button:is(:hover,:focus-visible), #world .language button:is(:hover,:focus-visible) { background:#214771 }
+.language button[aria-pressed=true], #world .language button[aria-pressed=true] { background:#0871d8; color:white }
+.hello-vi, :lang(vi) .hello { display:none }
+html:lang(vi) .hello-vi { display:inline; color:#69caff }
+html:lang(vi) :is(body,h1,.download-cv,#world,.owner,.destination-label) { font-family:var(--title) }
+html:lang(vi) .role { letter-spacing:.12em }
+html:lang(vi) #world-title { font-size:min(4vw,6.6dvh) }
+@media (max-width:700px) and (orientation:portrait) {
+  #world .language { top:1.6dvh }
+  #world[open] header { top:max(60px,7dvh) }
+  html:lang(vi) #world-title { font-size:min(5.1vw,3.5dvh); padding-inline:3vw }
+}
+@media print { .language { display:none } }
+
 :root {
   color-scheme: dark;
   --navy:#000813;
