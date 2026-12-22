@@ -4,6 +4,10 @@ const games = world.querySelector('.games')
 const title = world.querySelector('h2')
 const canvas = world.querySelector('canvas')
 const choices = [...islands.children]
+const exit = world.querySelector('.world-exit')
+const countdown = exit.querySelector('.world-countdown')
+const welcomeSeconds = 9
+let countdownTimer
 import { translate } from './language.js'
 
 function updateTitle() {
@@ -13,7 +17,31 @@ document.addEventListener('portfolio-language', updateTitle)
 let stage
 let loading
 
+function stopCountdown() {
+  clearTimeout(countdownTimer)
+  countdown.hidden = true
+}
+
+function startCountdown() {
+  const deadline = performance.now() + welcomeSeconds * 1000
+  countdown.hidden = false
+  function tick() {
+    const remaining = deadline - performance.now()
+    if (remaining <= 0) {
+      world.close()
+      return
+    }
+    const seconds = Math.ceil(remaining / 1000)
+    countdown.textContent = seconds + 's'
+    countdown.style.setProperty('--remaining', (seconds / welcomeSeconds * 100) + '%')
+    countdownTimer = setTimeout(tick, Math.ceil(remaining - (seconds - 1) * 1000))
+  }
+  tick()
+}
+
 function showGames(enabled, focus = true) {
+  stopCountdown()
+  if (!enabled) startCountdown()
   games.hidden = !enabled
   islands.hidden = enabled
   canvas.hidden = enabled
@@ -41,7 +69,7 @@ choices[0].onclick = () => {
   window.scrollTo({top:0,behavior:'instant'})
 }
 choices[1].onclick = () => showGames(true)
-world.querySelector('.world-exit').onclick = () => world.close()
+exit.onclick = () => world.close()
 world.querySelector('.world-back').onclick = () => showGames(false)
 world.oncancel = e => {
   if (!games.hidden) {
@@ -50,6 +78,8 @@ world.oncancel = e => {
   }
 }
 world.onclose = () => {
+  if (world.open) return
+  stopCountdown()
   stage?.update()
   document.dispatchEvent(new Event('worldchange'))
 }
