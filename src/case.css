@@ -152,13 +152,42 @@
 #dfs figcaption { margin-top: .6cqw }
 #dfs .dfs-palette { padding: 0 4.4cqw 2.1cqw }
 #dfs .dfs-palette h3 { margin-bottom: 2.1cqw }
-/* The final artwork has its heading set inside the arena lights. */
+/* Keep the original English lettering. Align the translated title with the
+   light ring in the 1776 × 3119 artwork, including in the image viewer. */
+#dfs .dfs-final, .viewer-art:has(.large[src="/dfs/final.webp"]) {
+  position: relative;
+  container-type: inline-size;
+}
+.viewer-art:has(.large[src="/dfs/final.webp"]) {
+  width: min(100%, calc(68svh * 1776 / 3119));
+  margin-inline: auto;
+}
+.viewer-art .final-heading { display: none }
 #dfs .dfs-final h3 {
   clip-path: inset(50%);
   width: 1px;
   height: 1px;
   overflow: hidden;
   position: absolute;
+}
+html:lang(vi) #dfs .dfs-final h3,
+html:lang(vi) .viewer-art:has(.large[src="/dfs/final.webp"]) .final-heading {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  margin: 0;
+  left: 40%;
+  top: 5.05%;
+  width: 20.6%;
+  height: 3.45%;
+  clip-path: none;
+  white-space: nowrap;
+  font: 650 2.01cqw/1 var(--title);
+  letter-spacing: -.025em;
+  background: linear-gradient(90deg, transparent, #030b19 5%, #030b19 95%, transparent);
+  mask-image: linear-gradient(transparent, black 27%, black 73%, transparent);
 }
 
 @container (max-width: 1100px) {
