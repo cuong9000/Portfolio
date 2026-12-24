@@ -30,7 +30,7 @@ function buildIsland(scene,index,maps){
   return {root,joint,satellites,motes,hover:0,scale:1,cy:0}
 }
 
-export async function createIslands(world,canvas,buttons){
+export async function createIslands(world,canvas,buttons,games){
   const context=canvas.getContext('webgl2',{alpha:true,antialias:true})
   if(!context) return
   const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
@@ -45,7 +45,9 @@ export async function createIslands(world,canvas,buttons){
     return map
   }))
   const fitLights=lightStage(renderer,scene)
-  const models=buttons.map((_,i)=>buildIsland(scene,i,maps))
+  const welcome=group(scene)
+  const models=buttons.map((_,i)=>buildIsland(welcome,i,maps))
+  let showcase,loadingGames
   const reduce=matchMedia('(prefers-reduced-motion:reduce)')
   let frame=0,last=0,time=0,target=-1,x=0,y=0,dx=0,dy=0
   buttons.forEach((el,i)=>{
@@ -59,15 +61,17 @@ export async function createIslands(world,canvas,buttons){
     }
   })
   function render(now){
-    const dt=Math.min(.055,(now-last)/1000)
-    last=now
+    // A pending animation frame can predate the synchronous resize render.
+    const dt=Math.max(0,Math.min(.055,(now-last)/1000))
+    last=Math.max(last,now)
     const still=reduce.matches
     const t=still?0:(time+=dt)
     animateFalls(t)
     const f=1-Math.exp(-dt*7)
     x=still?0:x+(dx-x)*f
     y=still?0:y+(dy-y)*f
-    models.forEach((m,i)=>{
+    if (!games.hidden) showcase.render(t,dt,still)
+    else models.forEach((m,i)=>{
       const active=target===i || buttons[i].matches(':focus-visible')
       m.hover=still?0:m.hover+((active?1:0)-m.hover)*f
       const h=m.hover,phase=t*1.12+i*2.9
@@ -86,19 +90,31 @@ export async function createIslands(world,canvas,buttons){
       }
     })
     renderer.render(scene,camera)
-    if(!world.classList.contains('rendered')){
-      world.classList.add('rendered')
+    const ready=games.hidden?'rendered':'games-rendered'
+    if(!world.classList.contains(ready)){
+      world.classList.remove(games.hidden?'games-rendered':'rendered')
+      world.classList.add(ready)
       const {calls,triangles}=renderer.info.render
       const {geometries,textures}=renderer.info.memory
       const materials=new Set()
-      scene.traverse(o=>{if(o.material) materials.add(o.material)})
+      scene.traverseVisible(o=>{if(o.material) materials.add(o.material)})
       canvas.dataset.render=JSON.stringify({calls,triangles,geometries,textures,materials:materials.size,dpr:renderer.getPixelRatio()})
     }
     if(!still)frame=requestAnimationFrame(render)
   }
   function update(){
     cancelAnimationFrame(frame)
-    if(!world.open || canvas.hidden || document.hidden || context.isContextLost()) return
+    if(!world.open || document.hidden || context.isContextLost()) return
+    welcome.visible=games.hidden
+    if(!games.hidden && !showcase){
+      renderer.clear()
+      loadingGames ??= import('./game-showcase.js').then(({createShowcase})=>{
+        showcase=createShowcase(scene,games)
+        update()
+      }).catch(error=>console.warn('Static game previews',error))
+      return
+    }
+    if(showcase) showcase.root.visible=!games.hidden
     const w=canvas.clientWidth,h=canvas.clientHeight
     if(!w || !h)return
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(2600000/(w*h))))
@@ -106,7 +122,8 @@ export async function createIslands(world,canvas,buttons){
     fitLights(w,h)
     Object.assign(camera,{left:-w/2,right:w/2,top:h/2,bottom:-h/2})
     camera.updateProjectionMatrix()
-    buttons.forEach((button,i)=>{
+    if(!games.hidden) showcase.layout(false)
+    else buttons.forEach((button,i)=>{
       const b=button.getBoundingClientRect()
       const m=models[i]
       m.scale=b.width/6.95
@@ -121,8 +138,12 @@ export async function createIslands(world,canvas,buttons){
   document.addEventListener('visibilitychange',update)
   canvas.addEventListener('webglcontextlost',()=>{
     cancelAnimationFrame(frame)
-    world.classList.remove('rendered')
+    world.classList.remove('rendered','games-rendered')
   })
   canvas.addEventListener('webglcontextrestored',update)
-  return {update}
+  return {update,selectGame(){
+    if(!showcase) return
+    if(reduce.matches) update()
+    else showcase.layout(true)
+  }}
 }

@@ -138,15 +138,36 @@
         </span>
       </button>
     </div>
-    <div class="games" hidden>
-      <a href="https://game-bug-go.vercel.app/" target="_blank" rel="noopener">
-        <img src="/world/buggo.webp" width="960" height="540" alt="">
-        <strong>BugGO</strong><span>Play game ↗</span>
-      </a>
-      <a href="https://game.cuongnm.click/" target="_blank" rel="noopener">
-        <img src="/world/xhero.webp" width="960" height="540" alt="">
-        <strong>X-Hero</strong><span>Play game ↗</span>
-      </a>
+    <div class="games" role="region" aria-labelledby="world-title" hidden>
+      <div class="game-slide" data-game="arena" data-slot="left">
+        <button class="game-select" aria-label="X-Hero"></button>
+        <strong>X-Hero</strong>
+        <a href="https://game.cuongnm.click/" target="_blank" rel="noopener" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>Play game
+        </a>
+      </div>
+      <div class="game-slide" data-game="garden" data-slot="center">
+        <button class="game-select" aria-label="BugGO" hidden></button>
+        <strong>BugGO</strong>
+        <a href="https://game-bug-go.vercel.app/" target="_blank" rel="noopener">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg>Play game
+        </a>
+      </div>
+      <div class="game-slide" data-game="mystery" data-slot="right">
+        <button class="game-select" aria-label="Coming soon"></button>
+        <strong>Coming soon</strong>
+      </div>
+      <button class="game-arrow" data-step="-1" aria-label="Previous game">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>
+      </button>
+      <button class="game-arrow" data-step="1" aria-label="Next game">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg>
+      </button>
+      <div class="game-pages" role="group" aria-label="Select a game">
+        <button aria-label="X-Hero"></button>
+        <button aria-label="BugGO"></button>
+        <button aria-label="Coming soon"></button>
+      </div>
       <button class="world-back">← Back to islands</button>
     </div>
   </dialog>

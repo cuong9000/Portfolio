@@ -30,8 +30,9 @@ try {
     console.log(mode,'islands',sceneMetrics)
     async function captureWorld(state) {
       const path=folder+'/'+mode+'-'+state+'.png'
+      const metrics=JSON.parse(await page.getAttribute('.islands','data-render'))
       await page.screenshot({path})
-      await writeFile(path.replace('.png','.json'),JSON.stringify({runId,mode,state,viewport,metrics:sceneMetrics,path,errors},null,2))
+      await writeFile(path.replace('.png','.json'),JSON.stringify({runId,mode,state,viewport,metrics,path,errors},null,2))
     }
     await captureWorld('world')
     assert.equal(await page.getAttribute('html','lang'),'en')
@@ -41,6 +42,8 @@ try {
     assert(await page.locator('.world-countdown').isHidden())
     assert(await page.locator('.world-exit svg').isVisible())
     assert.equal(await page.innerText('#world-title'),'Khám phá dự án web')
+    assert.equal((await page.innerText('.game-slide[data-slot=center] a')).trim(),'Chơi ngay')
+    assert.equal(await page.textContent('[data-game=mystery] strong'),'Sắp ra mắt')
     await click('.world-back')
     assert.equal(await page.innerText('.world-countdown'),'9s')
     await page.screenshot({path:folder+'/'+mode+'-world-vi.png'})
@@ -72,9 +75,39 @@ try {
       await page.screenshot({path:folder+'/world-hover.png'})
     }
     await click('.arcade')
-    await page.waitForTimeout(500)
-    assert.deepEqual(await page.locator('.games a').evaluateAll(links=>links.map(a=>a.href)),['https://game-bug-go.vercel.app/','https://game.cuongnm.click/'])
+    await page.waitForSelector('#world.games-rendered')
+    const urls={garden:'https://game-bug-go.vercel.app/',arena:'https://game.cuongnm.click/'}
+    async function checkSlide(name){
+      const active=page.locator(`.game-slide[data-game="${name}"][data-slot=center]`)
+      await active.locator('strong').waitFor({state:'visible'})
+      assert.equal(await page.getAttribute('.game-pages [aria-pressed=true]','aria-label'),await active.locator('strong').textContent())
+      const links=page.locator('.games a:visible')
+      assert.equal(await links.count(),urls[name]?1:0)
+      if(urls[name]){
+        assert.equal(await links.getAttribute('href'),urls[name])
+        assert.equal(await links.getAttribute('target'),'_blank')
+      }
+      assert(await page.locator('.world-countdown').isHidden())
+    }
+    await checkSlide('garden')
+    await page.waitForTimeout(280)
     await captureWorld('games')
+    await click('.game-arrow[data-step="1"]')
+    await checkSlide('mystery')
+    if(mobile){
+      const touch=await page.context().newCDPSession(page)
+      for(const [type,x] of [['touchStart',300],['touchMove',215],['touchMove',95],['touchEnd',0]]) {
+        await touch.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y:300}]:[]})
+      }
+      await touch.detach()
+    } else await page.keyboard.press('ArrowRight')
+    await checkSlide('arena')
+    await click('[data-game=garden] .game-select')
+    await checkSlide('garden')
+    await click('.game-pages button:first-child')
+    await checkSlide('arena')
+    await click('.game-arrow[data-step="-1"]')
+    await checkSlide('mystery')
     await click('.world-back')
     await click('.hub')
     await page.waitForSelector('canvas[data-metrics]')
@@ -178,6 +211,9 @@ try {
     }
     await click('.world-exit')
     await page.waitForSelector('#world',{state:'hidden'})
+    await click('footer .open-world')
+    await checkSlide('garden')
+    await click('.world-exit')
     await page.close()
   }
   const flat=await browser.newPage({reducedMotion:'reduce'})
@@ -185,6 +221,10 @@ try {
   await flat.goto(server.resolvedUrls.local[0])
   await flat.screenshot({path:folder+'/static-world.png'})
   await flat.click('.arcade')
+  await flat.click('.game-arrow[data-step="-1"]')
+  assert.equal(await flat.getAttribute('.game-slide[data-slot=center]','data-game'),'arena')
+  await flat.waitForTimeout(350)
+  await flat.screenshot({path:folder+'/static-games.png'})
   await flat.keyboard.press('Escape')
   assert.equal(await flat.innerText('.world-countdown'),'9s')
   await flat.waitForFunction(()=>document.querySelector('.world-countdown').textContent==='8s')
